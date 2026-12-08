@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""README plates for the repository front page.
+"""Plates for the README front page.
 
-The insignia are black ink on transparency, which is exactly right on the
-GitHub page: it sits on the white body like a stamp on a file. This script
-only trims the transparent margin and downsamples to twice the display size
-for retina — the ink is never recoloured or redrawn, so the README shows the
-same artwork the Kindle binary draws. Anything composited here would be a
-second, drifting copy of the same mark.
+The insignia are black ink on transparency, which is invisible against the
+dark theme GitHub serves to half its readers. They are recoloured to a single
+mid grey here: one value that carries on both a white page and GitHub's dark
+one, without a card, a plate or a plate-coloured rectangle around it. The
+shapes are the bundle's own, trimmed and scaled — nothing is redrawn, so the
+page and the Kindle binary cannot drift.
+
+Run it after adding a class to internal/bundle/insignia:
 
     python3 tools/make_readme_art.py
 """
@@ -21,49 +23,62 @@ ROOT = Path(__file__).resolve().parents[1]
 INSIGNIA = ROOT / "internal" / "bundle" / "insignia"
 OUT = ROOT / "docs" / "readme"
 
-# Display width in the README, and the pixel width written to disk.
-WIDTHS = {
-    "o5-banner": 620,
-    "stamp-safe": 82,
-    "stamp-euclid": 82,
-    "stamp-keter": 82,
-    "stamp-thaumiel": 82,
-    "stamp-apollyon": 82,
-    "stamp-archon": 82,
-    "stamp-explained": 82,
-    "stamp-esoteric": 82,
-    "stamp-unclassified": 82,
-    "stamp-neutralized": 82,
-    "stamp-pending": 82,
-    "stamp-decommissioned": 82,
-}
+# Mid grey: dark enough to read on white, light enough to read on GitHub dark.
+GREY = (128, 128, 128, 255)
 
-RETINA = 2
+# The classes the classification view actually lists.
+CLASSES = [
+    "safe", "euclid", "keter", "thaumiel", "apollyon", "archon",
+    "esoteric", "explained", "uncontained", "neutralized",
+    "decommissioned", "pending",
+]
+
+# Longest edge in pixels, per plate.
+SIZES = {"class": 200, "o5-banner": 1100, "emblem": 260}
 
 
-def prepare(name: str, display: int) -> Path:
-    src = Image.open(INSIGNIA / f"{name}.png").convert("RGBA")
-    box = src.getbbox()
-    if box:
-        src = src.crop(box)
-    # Fit inside the target pixel width, keeping the mark's own aspect.
-    w = display * RETINA
-    h = max(1, round(src.height * w / src.width))
-    src = src.resize((w, h), Image.Resampling.LANCZOS)
-    out = OUT / f"{name}.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    src.save(out, optimize=True)
+def trim(im: Image.Image) -> Image.Image:
+    box = im.getbbox()
+    return im.crop(box) if box else im
+
+
+def grey(im: Image.Image) -> Image.Image:
+    """One ink, the mark's own alpha. No background, no card."""
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    src, dst = im.load(), out.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            a = src[x, y][3]
+            if a:
+                dst[x, y] = (GREY[0], GREY[1], GREY[2], a)
+    return out
+
+
+def scale(im: Image.Image, edge: int) -> Image.Image:
+    """Longest edge becomes `edge`, aspect untouched."""
+    w, h = im.size
+    if w >= h:
+        return im.resize((edge, max(1, round(h * edge / w))), Image.Resampling.LANCZOS)
+    return im.resize((max(1, round(w * edge / h)), edge), Image.Resampling.LANCZOS)
+
+
+def write(im: Image.Image, name: str) -> Path:
+    OUT.mkdir(parents=True, exist_ok=True)
+    out = OUT / name
+    im.save(out, optimize=True)
+    print(f"{out.relative_to(ROOT)}  {out.stat().st_size / 1024:.0f} KB  {im.size[0]}x{im.size[1]}")
     return out
 
 
 if __name__ == "__main__":
-    total = 0
-    for name, display in WIDTHS.items():
+    for name in CLASSES:
+        src = INSIGNIA / f"class-{name}.png"
+        if src.is_file():
+            write(grey(scale(trim(Image.open(src).convert("RGBA")), SIZES["class"])), f"class-{name}.png")
+    for name in ("emblem",):
         src = INSIGNIA / f"{name}.png"
-        if not src.is_file():
-            print(f"skip {name}: not in the bundle")
-            continue
-        out = prepare(name, display)
-        total += out.stat().st_size
-        print(f"{out.relative_to(ROOT)}  {out.stat().st_size/1024:.0f} KB  {out.name}")
-    print(f"total {total/1024:.0f} KB")
+        if src.is_file():
+            write(grey(scale(trim(Image.open(src).convert("RGBA")), SIZES["emblem"])), "logo.png")
+    src = INSIGNIA / "o5-banner.png"
+    if src.is_file():
+        write(grey(scale(trim(Image.open(src).convert("RGBA")), SIZES["o5-banner"])), "o5-banner.png")

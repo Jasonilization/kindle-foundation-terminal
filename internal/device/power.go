@@ -99,9 +99,11 @@ func eventNode(block string) string {
 	return ""
 }
 
-// ReadInput waits for a finger or a power key. A power press is value 1.
-// Key-up and auto-repeat are ignored so one press is one event.
-func ReadInput(pw, ph int) (Input, error) {
+// ReadInput waits for a finger or a power key, already translated into the
+// interface's own coordinates. A power press is value 1. Key-up and
+// auto-repeat are ignored so one press is one event.
+func ReadInput(designW, designH int) (Input, error) {
+	sp := TouchSpace(designW, designH)
 	touchPath := findTouch()
 	touch, err := os.Open(touchPath)
 	if err != nil {
@@ -134,7 +136,7 @@ func ReadInput(pw, ph int) (Input, error) {
 	ch := make(chan Input, 4)
 	errCh := make(chan error, 1)
 	go func() {
-		in, err := readTouchInput(touch, pw, ph)
+		in, err := readTouchInput(touch, sp)
 		if err != nil {
 			select {
 			case errCh <- err:
@@ -162,7 +164,7 @@ func ReadInput(pw, ph int) (Input, error) {
 	}
 }
 
-func readTouchInput(f *os.File, pw, ph int) (Input, error) {
+func readTouchInput(f *os.File, sp Space) (Input, error) {
 	var s touchState
 	buf := make([]byte, int(unsafe.Sizeof(rawEvent{})))
 	for {
@@ -174,7 +176,7 @@ func readTouchInput(f *os.File, pw, ph int) (Input, error) {
 		_, err := f.Read(buf)
 		if err != nil {
 			if errors.Is(err, os.ErrDeadlineExceeded) {
-				if x, y, ok := s.expire(pw, ph); ok {
+				if x, y, ok := s.expire(sp); ok {
 					return Input{X: x, Y: y}, nil
 				}
 				continue
@@ -188,7 +190,7 @@ func readTouchInput(f *os.File, pw, ph int) (Input, error) {
 		if ev.Type == evKey && ev.Value == 1 && IsSleepKey(ev.Code) {
 			return Input{Key: true, Code: ev.Code, Value: ev.Value}, nil
 		}
-		if x, y, ok := s.push(ev.Type, ev.Code, ev.Value, pw, ph); ok {
+		if x, y, ok := s.push(ev.Type, ev.Code, ev.Value, sp); ok {
 			return Input{X: x, Y: y}, nil
 		}
 	}

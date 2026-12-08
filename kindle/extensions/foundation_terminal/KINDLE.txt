@@ -11,6 +11,8 @@ Frontlight: on any case file, the left and right margins of the screen are rails
 
 The page is drawn with FBInk. If that call fails, the Kindle's eips tool is used. If that fails too, the frame is written to the panel and refreshed with the Paperwhite 5 command. Leaving the terminal puts the Kindle screen back.
 
+Panels: the screen is drawn at 1236x1648 and fitted to whatever panel this Kindle reports, from /sys/class/graphics/fb0 or the framebuffer driver itself. On the Paperwhite 11 that is the same size and nothing is resampled. On any other Kindle the frame is resampled to its own pixels and taps are mapped back, so the layout is identical. If the reported panel is ever wrong, set FOUNDATION_PANEL=WxH (for example 758x1024) in the launch script to force one. A Kindle with no touchscreen cannot drive the terminal.
+
 Index SCP EPUB indexes every .epub in /mnt/us/documents and one nested directory. Books are opened read-only and are never modified. Each book gets its own sidecar under state/epub-index/; an older state/epub-index.json sidecar remains supported. Sidecar format 4 rebuilds older indexes automatically to recover canonical numbers, SCP-2769, and SCP-4000/Taboo correctly.
 Drop EPUBs in /mnt/us/documents. The terminal indexes new or changed books in the background, merges their records without blocking reading, and prefers their complete chapter text, nested logs and supplements, titles, classes, and excerpts over the bundled offline archive. Article subchapters stay in book order. Book-only SCP chapters and SCP-001 proposals are added, and EPUB-backed catalog stubs become visible. Records a book does not include remain available locally; no online retrieval is used.
 

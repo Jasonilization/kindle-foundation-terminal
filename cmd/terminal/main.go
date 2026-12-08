@@ -29,6 +29,7 @@ func main() {
 	dump := flag.String("dump", "", "write review frames to this directory")
 	addr := flag.String("preview", "", "serve the terminal framebuffer, for example :4179")
 	onDevice := flag.Bool("device", false, "draw to the Kindle panel and read the touchscreen")
+	panel := flag.String("panel", "", "panel to fit the interface to, for example 758x1024")
 	stateDir := flag.String("state", "state", "directory for the local session file")
 	demo := flag.Bool("demo", false, "start unlocked with the local archivist profile")
 	ping := flag.Bool("ping", false, "exit immediately, to test that this binary can be executed")
@@ -91,7 +92,23 @@ func main() {
 		_ = os.Remove(filepath.Join(*stateDir, "RESET_CONFIRMED"))
 		_ = st.Save(*stateDir)
 	}
+	// The panel decides how every frame is fitted and where a tap lands, so
+	// it is read before the first one is drawn. -panel forces a size for a
+	// preview or a device the probe read wrong.
+	if *panel != "" {
+		if p, ok := device.ParseSize(*panel); ok {
+			device.SetPanel(p)
+		} else {
+			log.Printf("panel %q is not WxH, reading the device instead", *panel)
+		}
+	} else if *onDevice {
+		device.Probe()
+	}
+	if p := device.Active(); !p.Fitted() {
+		log.Printf("panel %s: frames are fitted from %dx%d, taps mapped back", p, render.W, render.H)
+	}
 	app := ui.New(db, st)
+	app.Panel = device.Active()
 	app.Now = time.Now()
 	app.Battery = device.BatteryPercent()
 	app.OnDevice = *onDevice

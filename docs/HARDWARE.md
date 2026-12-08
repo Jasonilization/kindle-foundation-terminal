@@ -1,6 +1,6 @@
-# Paperwhite 11th generation
+# Kindle hardware
 
-Target: Kindle Paperwhite, 11th generation, 2021. Device id 0x690 in FBInk. Codename Malbec, platform Bellatrix.
+Target and test unit: Kindle Paperwhite, 11th generation, 2021. Device id 0x690 in FBInk. Codename Malbec, platform Bellatrix.
 
 - Panel: 6.8 inch Carta, 1236×1648, 300 ppi. The terminal draws exactly that.
 - Framebuffer: sysfs on current firmware often reports a padded stride (1248) and a doubled virtual height. Drawing uses the visible 1236×1648 and the stride from `/sys/class/graphics/fb0/stride` when writing `/dev/fb0` directly.
@@ -29,3 +29,14 @@ Writing backlight sysfs directly desynchronises the system reader's own slider, 
 Warmth covers the 2021 Paperwhite Signature Edition. The basic Paperwhite 11 has no warm light and is otherwise identical.
 
 An earlier optimized build was installed on the owner's PW5. The current revision still needs its on-device validation pass; actual stride, touch axis maximum, frontlight range, live battery/sysfs behaviour, and the selected FBInk path must be recorded from that unit rather than assumed.
+
+## Panels other than the Paperwhite 11
+
+The interface has one layout, drawn at 1236×1648. It is not re-laid-out per device; a finished frame is resampled to the panel the device reports, and raw touch reports are mapped back into design coordinates. That keeps one code path, one set of fonts and one set of hit targets for every Kindle, at the cost of a resample the design panel does not pay.
+
+- Probe order: `FOUNDATION_PANEL` (for example `758x1024`), then `/sys/class/graphics/fb0/virtual_size`, then `FBIOGET_VSCREENINFO` on `/dev/fb0`. A failure falls back to the design panel, which is the Paperwhite 11 and therefore the common case.
+- Published panel sizes the terminal can name: 600×800 (Kindle 1–3), 758×1024 (Kindle 4–5, Touch, Paperwhite 1–2), 824×1200 (DX), 1072×1448 (Voyage, Oasis 1, Paperwhite 3–4, Kindle 8–11), 1236×1648 (Paperwhite 11), 1264×1680 (Paperwhite 12, Oasis 2–3, Colorsoft), 1860×2480 (Scribe). A resolution not on that list still fits; it is simply unnamed in the status line.
+- A smaller panel averages the source box that covers each destination pixel, so a 1236-wide page on a 758-wide panel keeps every stroke. A larger one interpolates. Both land as a plain gray frame, which is the only shape the panel path writes.
+- Touch: a report that is within the panel's own pixel range is scaled by the ratio between the panel and the design size; the 4096 capacitive range common on this generation is scaled as it always was, which reaches the same place either way.
+- Devices without a touchscreen (Kindle 1–5, DX) cannot drive the interface: the reader takes taps and the power key only. They are named here because the fit code path covers their panels, not because they are supported.
+- To validate on another unit, record in this file: the panel the probe reads, whether the resampled frame is legible at that density, and the maximum value the touchscreen reports per axis.

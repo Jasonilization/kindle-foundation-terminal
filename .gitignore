@@ -10,3 +10,7 @@ __pycache__/
 /kindle/extensions/foundation_terminal/bin/foundation-terminal
 /kindle/extensions/foundation_terminal/bin/index-epub
 /dist/
+
+# Full 1236x1648 host frames from -dump. The README uses the downsized
+# JPEGs in docs/readme/shots; these are 77 MB of source frames.
+/docs/shots/

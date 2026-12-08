@@ -21,6 +21,7 @@ import (
 	"unsafe"
 
 	"foundation-terminal/internal/bundle"
+	"foundation-terminal/internal/render"
 )
 
 const (
@@ -72,6 +73,11 @@ func Present(path string, full bool) error {
 func presentWave(path, wave string, flash bool) error {
 	panel.Lock()
 	defer panel.Unlock()
+	// The frame is drawn at the design size. On any other panel it is fitted
+	// here, once, after everything else has already decided the frame is done.
+	if fitted, ferr := fit(path); ferr == nil {
+		path = fitted
+	}
 	// Once a driver and argument form work, use them directly. Reprobing every
 	// fallback on each tap made the Paperwhite appear frozen.
 	for key, choice := range workingFBInk {
@@ -582,22 +588,29 @@ func writeFB(path, wave string) error {
 	}
 	b := src.Bounds()
 	bpp := panelBPP()
-	stride := panelStride(b.Dx(), bpp)
+	// A frame is fitted to the panel before it lands here, so these clamps
+	// are the belt to that pair of braces: nothing bigger than the screen is
+	// ever written into it.
+	p := Active()
+	width, height := b.Dx(), b.Dy()
+	if width > p.W {
+		width = p.W
+	}
+	if height > p.H {
+		height = p.H
+	}
+	stride := panelStride(width, bpp)
 	fb, err := os.OpenFile(fbDevice, os.O_RDWR, 0)
 	if err != nil {
 		return err
 	}
 	defer fb.Close()
 	row := make([]byte, stride)
-	height := b.Dy()
-	if height > 1648 {
-		height = 1648
-	}
 	for y := 0; y < height; y++ {
 		for i := range row {
 			row[i] = 255
 		}
-		for x := 0; x < b.Dx(); x++ {
+		for x := 0; x < width; x++ {
 			r, g, bl, _ := src.At(b.Min.X+x, b.Min.Y+y).RGBA()
 			y8 := byte((19595*r + 38470*g + 7471*bl + 1<<15) >> 24)
 			switch bpp {
@@ -727,8 +740,10 @@ func mtkPayload(w, h int, wave string) []byte {
 	return b
 }
 
-// ReadTap blocks until a finger lands. Coordinates are scaled into the panel.
-func ReadTap(pw, ph int) (int, int, error) {
+// ReadTap blocks until a finger lands. Coordinates are scaled into the
+// interface's own space, whatever panel they were read from.
+func ReadTap(designW, designH int) (int, int, error) {
+	sp := TouchSpace(designW, designH)
 	path := findTouch()
 	f, err := os.Open(path)
 	if err != nil {
@@ -750,7 +765,7 @@ func ReadTap(pw, ph int) (int, int, error) {
 		_, err := f.Read(buf)
 		if err != nil {
 			if errors.Is(err, os.ErrDeadlineExceeded) {
-				if x, y, ok := s.expire(pw, ph); ok {
+				if x, y, ok := s.expire(sp); ok {
 					return x, y, nil
 				}
 				continue
@@ -761,7 +776,7 @@ func ReadTap(pw, ph int) (int, int, error) {
 		if err != nil {
 			continue
 		}
-		if x, y, ok := s.push(ev.Type, ev.Code, ev.Value, pw, ph); ok {
+		if x, y, ok := s.push(ev.Type, ev.Code, ev.Value, sp); ok {
 			return x, y, nil
 		}
 	}
@@ -777,23 +792,36 @@ type touchState struct {
 
 func (s *touchState) waiting() bool { return s.quiet && !s.tracked }
 
-func (s *touchState) push(typ, code uint16, value int32, pw, ph int) (int, int, bool) {
+// Space is a device's panel and the interface's design size, carried together
+// because a tap has to be translated between them. On the Paperwhite they are
+// the same pair and scale is the identity.
+type Space struct {
+	PanelW, PanelH   int
+	DesignW, DesignH int
+}
+
+// DesignSpace is the Paperwhite 11 pair, where no translation happens.
+func DesignSpace() Space {
+	return Space{PanelW: render.W, PanelH: render.H, DesignW: render.W, DesignH: render.H}
+}
+
+func (s *touchState) push(typ, code uint16, value int32, sp Space) (int, int, bool) {
 	switch typ {
 	case evAbs:
 		switch code {
 		case absX, absMTX:
-			s.x = scale(int(value), pw)
+			s.x = scale(int(value), sp.PanelW, sp.DesignW)
 			s.have = true
 			s.quiet = true
 		case absY, absMTY:
-			s.y = scale(int(value), ph)
+			s.y = scale(int(value), sp.PanelH, sp.DesignH)
 			s.have = true
 			s.quiet = true
 		case absMTTracking:
 			s.tracked = true
 			s.quiet = false
 			if value < 0 {
-				return s.lift(pw, ph)
+				return s.lift(sp)
 			}
 			s.down = true
 		}
@@ -802,7 +830,7 @@ func (s *touchState) push(typ, code uint16, value int32, pw, ph int) (int, int, 
 			s.tracked = true
 			s.quiet = false
 			if value == 0 {
-				return s.lift(pw, ph)
+				return s.lift(sp)
 			}
 			s.down = true
 		}
@@ -810,23 +838,23 @@ func (s *touchState) push(typ, code uint16, value int32, pw, ph int) (int, int, 
 	return 0, 0, false
 }
 
-func (s *touchState) lift(pw, ph int) (int, int, bool) {
+func (s *touchState) lift(sp Space) (int, int, bool) {
 	if !s.down || !s.have {
 		s.down = false
 		return 0, 0, false
 	}
 	s.down = false
 	s.quiet = false
-	x, y, _ := clampTap(s.x, s.y, pw, ph)
+	x, y, _ := clampTap(s.x, s.y, sp.DesignW, sp.DesignH)
 	return x, y, true
 }
 
-func (s *touchState) expire(pw, ph int) (int, int, bool) {
+func (s *touchState) expire(sp Space) (int, int, bool) {
 	if !s.quiet || s.tracked || !s.have {
 		return 0, 0, false
 	}
 	s.quiet = false
-	return clampTap(s.x, s.y, pw, ph)
+	return clampTap(s.x, s.y, sp.DesignW, sp.DesignH)
 }
 
 func clampTap(x, y, pw, ph int) (int, int, bool) {
@@ -851,15 +879,23 @@ func decode(b []byte) (rawEvent, error) {
 	return ev, err
 }
 
-func scale(v, panel int) int {
+// scale maps one raw touch report into the interface's coordinates. panel is
+// that axis of the device's own screen, design the axis the interface is drawn
+// at. A device that reports its own pixel size is scaled by the ratio between
+// them; the 4096 capacitive range common on this generation is scaled the way
+// it always was, which reaches the same place either way.
+func scale(v, panel, design int) int {
 	if v < 0 {
 		v = 0
 	}
-	if v <= panel+8 {
+	if panel <= 0 {
 		return v
 	}
+	if v <= panel+8 {
+		return v * design / panel
+	}
 	// Common capacitive range on this generation.
-	return v * panel / 4096
+	return v * design / 4096
 }
 
 func findTouch() string {

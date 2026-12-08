@@ -55,7 +55,9 @@ type App struct {
 	Keys     bool
 	Now      time.Time
 	Battery  int
-	Device   bool
+	// Panel is the screen the interface is fitted to. Zero is the design
+	// panel, which is the Paperwhite 11 and needs no fit.
+	Panel device.Panel
 	// OnDevice is true when powerd and the real panel exist, so frontlight
 	// writes go to lipc instead of being dropped on the desktop preview.
 	OnDevice bool
@@ -795,6 +797,16 @@ func (u *UI) x0() float64     { return padL }
 func (u *UI) x1() float64     { return render.W - padR }
 func (u *UI) innerW() float64 { return u.x1() - u.x0() }
 
+// statusLabel names the terminal in the status line. A Kindle the interface is
+// not drawn at is named by its panel, so a reader on an unusual device can tell
+// what it fitted.
+func (a *App) statusLabel() string {
+	if a.Panel.W <= 0 || a.Panel.Fitted() {
+		return "FT-PW5"
+	}
+	return "FT-" + a.Panel.String()
+}
+
 func (u *UI) status() {
 	t := u.C.Theme
 	bar, fg := t.Bone, t.Ink
@@ -808,7 +820,7 @@ func (u *UI) status() {
 		u.C.Mark("logo:triangle", 14, 8, 46)
 		labelX = 70
 	}
-	u.C.Tracked("sansSemi", 20, "FT-PW5", labelX, 18, 1.2, fg)
+	u.C.Tracked("sansSemi", 20, u.A.statusLabel(), labelX, 18, 1.2, fg)
 	when := strings.ToUpper(u.A.Now.Format("02 Jan 2006  15:04"))
 	u.C.Label("sans", 20, when, 220, 18, fg)
 	clr := clearanceName(u.A.State.Clearance, u.A.State.O5)
