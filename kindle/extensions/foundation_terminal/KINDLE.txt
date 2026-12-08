@@ -1,0 +1,25 @@
+Foundation Archival Terminal
+
+Install: put this folder in /mnt/us/extensions/foundation_terminal, then open KUAL.
+That is the whole install. No accounts, no network, nothing to compile on the device.
+Copy ../../documents/Foundation Terminal.sh to /mnt/us/documents/ only if KUAL does not open on your firmware; then launch from the library instead.
+
+Launch from KUAL, or open the scriptlet in the library.
+The Kindle reader is not replaced. Leave returns the display to Kindle.
+
+Frontlight: on any case file, the left and right margins of the screen are rails. Tap or drag the left rail for intensity, the right rail for amber warmth (Signature Edition only; a cold rail means the device has no warm light). Steps are the device's own 0-24 and are written straight to powerd, so they survive sleep and match the system reader's slider. There is no button to press and no menu to open.
+
+The page is drawn with FBInk. If that call fails, the Kindle's eips tool is used. If that fails too, the frame is written to the panel and refreshed with the Paperwhite 5 command. Leaving the terminal puts the Kindle screen back.
+
+Index SCP EPUB indexes every .epub in /mnt/us/documents and one nested directory. Books are opened read-only and are never modified. Each book gets its own sidecar under state/epub-index/; an older state/epub-index.json sidecar remains supported. Sidecar format 4 rebuilds older indexes automatically to recover canonical numbers, SCP-2769, and SCP-4000/Taboo correctly.
+Drop EPUBs in /mnt/us/documents. The terminal indexes new or changed books in the background, merges their records without blocking reading, and prefers their complete chapter text, nested logs and supplements, titles, classes, and excerpts over the bundled offline archive. Article subchapters stay in book order. Book-only SCP chapters and SCP-001 proposals are added, and EPUB-backed catalog stubs become visible. Records a book does not include remain available locally; no online retrieval is used.
+
+Choose SCP # on Home or SCP # GO in the SCP database, enter a number such as 7179, and tap ENTER. EPUB-backed case files are labeled EPUB SOURCE · ARTICLE + LOGS and show current/total pages. A designation absent from the EPUB opens its preserved local record instead.
+The validated Complete Collection + SCP-001 + Series I-VI library supplies full articles for every numeric SCP from 002 through 5999 except 3529 and 4053, whose supplied books contain only contents-list rows. SCP-7179 is also a preserved local record. Missing chapters are never replaced with invented text.
+The search keyboard has digits. ENTER on an exact SCP number or designation opens its local record directly.
+The reader and indexer use bounded caches and a 144 MB soft memory ceiling. The reader reuses its framebuffer and font caches between taps to avoid allocation stalls. New EPUB indexing starts after the unlocked home screen appears; index merges wait for home and never interrupt PIN or council navigation.
+The power button cycles through the four supplied sleep images: banner, redact, redact-b, and redact-c. The wallpaper picker also has the four official ebook covers at full panel resolution. Selecting an ebook cover uses it directly for sleep.
+The O5 council screen shows the complete uncropped artwork and individual member views. The status bar reads the real Kindle battery level and local time, or --% when battery data is unavailable.
+
+Access-code reset is two menu items: Request, then Confirm, then launch.
+Backups of state and of any replaced screensaver images are kept under backups/.

@@ -1,0 +1,12 @@
+/state/
+logs/
+*.exe
+/ft-frames/
+.DS_Store
+__pycache__/
+*.pyc
+
+# Built device binaries. They ship in the GitHub release, not in git.
+/kindle/extensions/foundation_terminal/bin/foundation-terminal
+/kindle/extensions/foundation_terminal/bin/index-epub
+/dist/

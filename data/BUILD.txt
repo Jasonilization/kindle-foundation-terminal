@@ -1,0 +1,5 @@
+entities 27860
+edges 150083
+bytes 50110902 gz 5253098
+entity types: author=2379, department=14, document=5217, goi-article=845, hub=128, incident=2, mtf=1514, org=24, person=24, proposal=60, scp=10723, site=93, tale=6837
+edge types: affiliated-with=5281, assigned-to=18, associated=1396, authored-by=9953, contained-at=1435, formerly-contained-at=29, indexes=16155, member-of=18, mentioned=9020, occurred-at=9, references=106769
