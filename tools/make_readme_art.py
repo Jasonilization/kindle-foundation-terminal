@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Plates for the README front page.
 
-The insignia are black ink on transparency, which is invisible against the
-dark theme GitHub serves to half its readers. They are recoloured to a single
-mid grey here: one value that carries on both a white page and GitHub's dark
-one, without a card, a plate or a plate-coloured rectangle around it. The
-shapes are the bundle's own, trimmed and scaled — nothing is redrawn, so the
+The plates are black and white: the insignia are already black ink on
+transparency, so they keep their own shape and alpha and drop the mid grey the
+page used to carry. No card, no plate, no plate-coloured rectangle around them.
+The shapes are the bundle's own, trimmed and scaled — nothing is redrawn, so the
 page and the Kindle binary cannot drift.
 
 Run it after adding a class to internal/bundle/insignia:
@@ -23,8 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 INSIGNIA = ROOT / "internal" / "bundle" / "insignia"
 OUT = ROOT / "docs" / "readme"
 
-# Mid grey: dark enough to read on white, light enough to read on GitHub dark.
-GREY = (128, 128, 128, 255)
+# Black ink: the page is black and white, so the mark is black, not a tint of
+# it, and keeps its own alpha against whatever the page behind it is.
+GREY = (0, 0, 0, 255)
 
 # The classes the classification view actually lists.
 CLASSES = [

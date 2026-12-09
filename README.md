@@ -17,7 +17,7 @@
 <p align="center"><em>Unzip one file onto your Kindle, open KUAL, tap Launch. That is the whole install.</em></p>
 
 <p align="center">
-  <img src="docs/readme/o5-banner.png" alt="The O5 council plate: thirteen seated figures in a row, with the eye of O5-2 beside them" width="620">
+  <img src="docs/readme/shots/case.png" alt="SCP-173 as a case file: designation, object class, containment procedures and description in two columns, with the frontlight and warmth sliders in the margins" width="620">
 </p>
 
 ---
@@ -27,6 +27,8 @@ A dossier interface for the Kindle, not a skin on the home screen. It draws the 
 Drop SCP EPUBs into `documents/` and case files switch from the bundled snapshot to the book's **complete** chapter: subchapters, logs and supplements included, opened read-only and never modified. Everything is local — the catalog, the articles, the artwork and the EPUBs — so an airplane-mode Kindle is the target, not a fallback.
 
 The interface is drawn once, at the Paperwhite 11's 1236×1648, and fitted to whatever panel the device reports. A Paperwhite 12 or a Scribe gets the same frame resampled to its own pixels, with taps mapped back the other way, so the layout does not care which Kindle it landed on.
+
+The plate above is one of the interface's own frames, dumped from its framebuffer and written as black and white — the panel has no colour either.
 
 ## What it does
 
@@ -40,34 +42,6 @@ The interface is drawn once, at the Paperwhite 11's 1236×1648, and fitted to wh
 - **Real device status** — the Kindle's own battery capacity and local clock.
 - **Any touch Kindle** — 600×800 through 1860×2480, fitted from the panel the device reports.
 - **Bounded memory** — a 144 MB soft ceiling, framebuffer reuse, and indexing that never interrupts a read.
-
-<p align="center"><img src="docs/readme/class-safe.png" alt="SAFE" width="52"></p>
-
-## Screenshots
-
-Drawn by the terminal itself and dumped from its own framebuffer, not composited.
-
-<p align="center">
-  <img src="docs/readme/shots/home.jpg" alt="The home screen: record, relation and clearance counts, the eight applications, and open references" width="560">
-</p>
-
-<p align="center">
-  <img src="docs/readme/shots/case.jpg" alt="SCP-173 as a case file: designation, object class, containment procedures and description in two columns" width="560">
-</p>
-
-<p align="center">
-  <img src="docs/readme/shots/council.jpg" alt="The O5 council screen: the full plate, thirteen seats, and the seat index beneath it" width="560">
-</p>
-
-<p align="center"><img src="docs/readme/class-keter.png" alt="KETER" width="52"></p>
-
-<p align="center">
-  <img src="docs/readme/shots/database.jpg" alt="The SCP database: object-class tabs, a numeric-order list, and per-record outbound and inbound counts" width="560">
-</p>
-
-<p align="center">
-  <img src="docs/readme/shots/lookup.jpg" alt="Direct designation: SCP-7179 typed on the numeric keypad, one ENTER away from the article" width="560">
-</p>
 
 ## 📦 What you need
 
@@ -112,8 +86,6 @@ Adding books is a copy: drop any SCP `.epub` into `documents/`, then run **KUAL 
 | Power button | Sleep and wake; each sleep cycles the artwork |
 
 The database, archives, site directory, personnel, classification, incidents and research views all browse the same graph. A panel the probe reads wrong can be forced: `FOUNDATION_PANEL=758x1024` in the launch script fits that panel instead.
-
-<p align="center"><img src="docs/readme/class-euclid.png" alt="EUCLID" width="52"></p>
 
 ## 🔧 Building it yourself
 
@@ -169,8 +141,6 @@ Each EPUB gets its own sidecar under `state/epub-index/`, keyed by a content has
 - **Extraction** — 6,327 unique non-001 designations with readable full text across 14 books, every selected nested chapter checked to be present in its parent body, SCP-173 / 096 / 2769 / 4000 / 5000 read end to end.
 - **Device behaviour** — a previous optimized build ran on the owner's Paperwhite 11. This revision's new EPUB reader paths, council hit targets, frontlight rails, status probes and waveform timing still need an on-device pass on that unit; the assumptions are documented in [docs/HARDWARE.md](docs/HARDWARE.md), and the first thing to correct there is the touch axis maximum.
 - **Panel fit** — the probe, the resample and the touch mapping are unit-tested end to end against three panel sizes, but only on a desktop. Other Kindles are fitted by that code path, not yet run on their own hardware.
-
-<p align="center"><img src="docs/readme/class-thaumiel.png" alt="THAUMIEL" width="52"></p>
 
 ## 🤝 Contributing
 
