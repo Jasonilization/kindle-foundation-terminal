@@ -5,8 +5,8 @@ import (
 	"image/color"
 	"strings"
 
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/render"
+	"scp-archive/internal/model"
+	"scp-archive/internal/render"
 )
 
 func (u *UI) browse() {

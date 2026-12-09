@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"foundation-terminal/internal/epub"
-	"foundation-terminal/internal/memlimit"
+	"scp-archive/internal/epub"
+	"scp-archive/internal/memlimit"
 )
 
 const legacyOutput = "state/epub-index.json"

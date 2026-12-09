@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"foundation-terminal/internal/render"
+	"scp-archive/internal/render"
 )
 
 // Panel is a screen. Known says the resolution matched a Kindle whose
@@ -71,7 +71,7 @@ func Active() Panel {
 	return p
 }
 
-// ParseSize reads "758x1024". It is used by -panel and by FOUNDATION_PANEL.
+// ParseSize reads "758x1024". It is used by -panel and by SCP_ARCHIVE_PANEL.
 func ParseSize(s string) (Panel, bool) {
 	s = strings.TrimSpace(strings.ToLower(s))
 	i := strings.IndexAny(s, "x,×")
@@ -114,7 +114,7 @@ func isKnownKindle(w, h int) bool {
 // Probe asks the device what screen it has, and falls back to the design
 // panel, which is the Paperwhite 11 and therefore the common case.
 func Probe() Panel {
-	if s := os.Getenv("FOUNDATION_PANEL"); s != "" {
+	if s := os.Getenv("SCP_ARCHIVE_PANEL"); s != "" {
 		if p, ok := ParseSize(s); ok {
 			SetPanel(p)
 			return p

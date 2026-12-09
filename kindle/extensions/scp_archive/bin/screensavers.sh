@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/.." || exit 1
 SRC=wallpapers
 if [ ! -d "$SRC" ]; then
-    SRC=/mnt/us/foundation-terminal/wallpapers
+    SRC=/mnt/us/scp-archive/wallpapers
 fi
 if [ ! -d "$SRC" ]; then
     if command -v eips >/dev/null 2>&1; then
@@ -30,17 +30,17 @@ copy_plates() {
 
 DEST=/mnt/us/linkss/screensavers
 if [ ! -d /mnt/us/linkss ]; then
-    copy_plates /mnt/us/foundation-terminal/screensavers-ready
+    copy_plates /mnt/us/scp-archive/screensavers-ready
     if command -v eips >/dev/null 2>&1; then
         eips 1 12 "Linkss not installed."
         eips 1 14 "Plates copied to screensavers-ready."
     fi
     exit 0
 fi
-mkdir -p "$DEST" /mnt/us/foundation-terminal/backups/screensavers
+mkdir -p "$DEST" /mnt/us/scp-archive/backups/screensavers
 for f in "$DEST"/*; do
     [ -e "$f" ] || continue
-    mv "$f" /mnt/us/foundation-terminal/backups/screensavers/
+    mv "$f" /mnt/us/scp-archive/backups/screensavers/
 done
 copy_plates "$DEST"
 if command -v eips >/dev/null 2>&1; then

@@ -8,7 +8,7 @@ The code is hashed with PBKDF2-SHA256 (120,000 iterations) and a random salt. Th
 
 If both are lost:
 
-1. KUAL → Foundation Terminal → Request access-code reset.
+1. KUAL → SCP Archive → Request access-code reset.
 2. KUAL → Confirm access-code reset.
 3. Launch the terminal.
 
@@ -22,8 +22,8 @@ KUAL → Back up terminal state copies `state/state.json` into `backups/`. Resto
 
 ## Screensavers
 
-Install screensaver plates moves whatever is already in `/mnt/us/linkss/screensavers` to `/mnt/us/foundation-terminal/backups/screensavers` before copying plates. If Linkss is not installed, plates are only copied to `screensavers-ready/` and the Kindle’s own screensaver is left alone.
+Install screensaver plates moves whatever is already in `/mnt/us/linkss/screensavers` to `/mnt/us/scp-archive/backups/screensavers` before copying plates. If Linkss is not installed, plates are only copied to `screensavers-ready/` and the Kindle’s own screensaver is left alone.
 
 ## Remove the terminal
 
-Delete `/mnt/us/extensions/foundation_terminal` and, if you added it, `/mnt/us/documents/Foundation Terminal.sh`. Delete `/mnt/us/foundation-terminal` if you created it. Do not delete the Kindle `documents` folder itself.
+Delete `/mnt/us/extensions/scp_archive` and, if you added it, `/mnt/us/documents/SCP Archive.sh`. Delete `/mnt/us/scp-archive` if you created it. Do not delete the Kindle `documents` folder itself.

@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"foundation-terminal/internal/device"
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/state"
-	"foundation-terminal/internal/ui"
+	"scp-archive/internal/device"
+	"scp-archive/internal/model"
+	"scp-archive/internal/state"
+	"scp-archive/internal/ui"
 )
 
 // The whole point of the panel probe is that the picture on a Kindle that is

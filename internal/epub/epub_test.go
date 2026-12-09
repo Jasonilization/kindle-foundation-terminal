@@ -157,7 +157,7 @@ func TestLocateAllAndStableIndexPaths(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(stateDir, "epub.path"), []byte("\n"+legacy+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("FOUNDATION_EPUB", strings.Join([]string{first, " ", second, first}, string(os.PathListSeparator)))
+	t.Setenv("SCP_ARCHIVE_EPUB", strings.Join([]string{first, " ", second, first}, string(os.PathListSeparator)))
 
 	got := locateAll(stateDir, docs)
 	want := []string{first, second, rootBook, nestedBook, legacy}

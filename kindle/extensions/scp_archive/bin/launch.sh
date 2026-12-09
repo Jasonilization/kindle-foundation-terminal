@@ -2,12 +2,12 @@
 # KUAL starts this the same way it starts KOReader.
 # The script is copied off /mnt/us, because that volume is noexec.
 if [ "$(dirname "$0")" != "/var/tmp" ]; then
-    cp -f "$0" /var/tmp/foundation-launch.sh 2>/dev/null
-    chmod 777 /var/tmp/foundation-launch.sh 2>/dev/null
-    exec /var/tmp/foundation-launch.sh "$@"
+    cp -f "$0" /var/tmp/scp-archive-launch.sh 2>/dev/null
+    chmod 777 /var/tmp/scp-archive-launch.sh 2>/dev/null
+    exec /var/tmp/scp-archive-launch.sh "$@"
 fi
 
-ROOT=${FOUNDATION_ROOT:-/mnt/us/extensions/foundation_terminal}
+ROOT=${SCP_ARCHIVE_ROOT:-/mnt/us/extensions/scp_archive}
 mkdir -p "$ROOT/logs" "$ROOT/state" "$ROOT/backups"
 LOG=$ROOT/logs/launch.log
 echo "---- $(date 2>/dev/null) launch $* ----" >> "$LOG"
@@ -15,9 +15,9 @@ echo "---- $(date 2>/dev/null) launch $* ----" >> "$LOG"
 # Leave KUAL's process group before doing anything else. KUAL kills that
 # group when it returns to the Home screen, and a stopped window manager
 # then keeps the last status line on the panel forever.
-if [ "$FOUNDATION_DETACHED" != "1" ] && [ "$FOUNDATION_TEST" != "1" ]; then
+if [ "$SCP_ARCHIVE_DETACHED" != "1" ] && [ "$SCP_ARCHIVE_TEST" != "1" ]; then
     echo "detaching from KUAL" >> "$LOG"
-    export FOUNDATION_DETACHED=1
+    export SCP_ARCHIVE_DETACHED=1
     trap '' HUP
     if command -v setsid >/dev/null 2>&1; then
         setsid "$0" "$@" </dev/null >>"$LOG" 2>&1 &
@@ -48,7 +48,7 @@ say() {
     fi
     for bin in /usr/sbin/eips /usr/bin/eips eips; do
         if [ -x "$bin" ] || command -v "$bin" >/dev/null 2>&1; then
-            "$bin" 8 8 "FOUNDATION TERMINAL" >/dev/null 2>&1
+            "$bin" 8 8 "SCP ARCHIVE" >/dev/null 2>&1
             "$bin" 8 10 "$1" >/dev/null 2>&1
             return
         fi
@@ -146,7 +146,7 @@ load_kindle() {
     STOPPED_JOBS=""
     lipc-set-prop com.lab126.pillow disableEnablePillow enable >/dev/null 2>&1
     lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home >/dev/null 2>&1
-    rm -f /var/tmp/foundation-terminal /var/tmp/foundation-launch.sh /var/tmp/fbink /var/tmp/fbink-legacy
+    rm -f /var/tmp/scp-archive /var/tmp/scp-archive-launch.sh /var/tmp/fbink /var/tmp/fbink-legacy
 }
 trap load_kindle EXIT INT TERM
 
@@ -159,7 +159,7 @@ fi
 # so its own screen can stay up, and so the Home screen can come back later.
 say "UNLOADING"
 echo "unloading kindle ui" >> "$LOG"
-if [ "$FOUNDATION_TEST" != "1" ]; then
+if [ "$SCP_ARCHIVE_TEST" != "1" ]; then
     lipc-set-prop com.lab126.pillow disableEnablePillow disable >/dev/null 2>&1
     if pidof awesome >/dev/null 2>&1; then
         killall -STOP awesome >/dev/null 2>&1
@@ -188,7 +188,7 @@ else
     say "OPENING"
 fi
 
-SRC=$ROOT/bin/foundation-terminal
+SRC=$ROOT/bin/scp-archive
 if [ ! -f "$SRC" ]; then
     say "BINARY MISSING"
     echo "binary missing" >> "$LOG"
@@ -198,13 +198,13 @@ fi
 chmod 777 "$SRC" 2>/dev/null
 # /mnt/us is noexec on current firmware. Copy only in that case.
 BIN=$SRC
-MOUNTS=${FOUNDATION_MOUNTS:-/proc/mounts}
+MOUNTS=${SCP_ARCHIVE_MOUNTS:-/proc/mounts}
 if awk '$2=="/mnt/us" && $4 ~ /(^|,)noexec(,|$)/ { found=1 } END { exit !found }' "$MOUNTS"; then
     echo "user store is noexec, copying to tmpfs" >> "$LOG"
     say "COPYING"
-    if cp -f "$SRC" /var/tmp/foundation-terminal >>"$LOG" 2>&1; then
-        chmod 777 /var/tmp/foundation-terminal
-        BIN=/var/tmp/foundation-terminal
+    if cp -f "$SRC" /var/tmp/scp-archive >>"$LOG" 2>&1; then
+        chmod 777 /var/tmp/scp-archive
+        BIN=/var/tmp/scp-archive
     else
         say "CANNOT START"
         sleep 8

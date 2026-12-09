@@ -7,8 +7,8 @@ __pycache__/
 *.pyc
 
 # Built device binaries. They ship in the GitHub release, not in git.
-/kindle/extensions/foundation_terminal/bin/foundation-terminal
-/kindle/extensions/foundation_terminal/bin/index-epub
+/kindle/extensions/scp_archive/bin/scp-archive
+/kindle/extensions/scp_archive/bin/index-epub
 /dist/
 
 # Full 1236x1648 host frames from -dump. The README uses the downsized

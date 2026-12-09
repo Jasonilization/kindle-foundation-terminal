@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension>
     <information>
-        <name>Foundation Terminal</name>
-        <version>1.1.1</version>
+        <name>SCP Archive</name>
+        <version>1.2.0</version>
         <author>Local archival terminal</author>
-        <id>foundation_terminal</id>
+        <id>scp_archive</id>
     </information>
     <menus>
         <menu type="json" dynamic="true">menu.json</menu>

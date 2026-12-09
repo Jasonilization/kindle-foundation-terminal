@@ -5,10 +5,10 @@ import (
 	"image/png"
 	"testing"
 
-	"foundation-terminal/internal/bundle"
-	"foundation-terminal/internal/device"
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/bundle"
+	"scp-archive/internal/device"
+	"scp-archive/internal/model"
+	"scp-archive/internal/state"
 )
 
 func TestPowerKeySleepsOnTheSentPlatesThenWakes(t *testing.T) {

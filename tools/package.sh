@@ -3,13 +3,13 @@
 #
 #   tools/package.sh
 #
-# Foundation-Terminal-Kindle-<version>.zip
+# SCP-Archive-Kindle-<version>.zip
 #     Everything the terminal needs. Unzip it onto the Kindle drive and the
 #     tree lands in the right place: extensions/ and documents/.
 #
-# Foundation-Terminal-Artwork-<version>.zip
+# SCP-Archive-Artwork-<version>.zip
 #     The article photographs, optional and large. Unzip it into
-#     extensions/foundation_terminal/bin/ if you want images in the case
+#     extensions/scp_archive/bin/ if you want images in the case
 #     files. The core archive is complete without them.
 #
 # The artwork is staged, not copied twice: the bundle keeps the only copy on
@@ -18,7 +18,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-PKG="$ROOT/kindle/extensions/foundation_terminal"
+PKG="$ROOT/kindle/extensions/scp_archive"
 DOC="$ROOT/kindle/documents"
 BUNDLE="$ROOT/internal/bundle"
 VERSION=$(sed -n 's#.*<version>\(.*\)</version>.*#\1#p' "$PKG/config.xml" | head -1)
@@ -26,26 +26,26 @@ VERSION=$(sed -n 's#.*<version>\(.*\)</version>.*#\1#p' "$PKG/config.xml" | head
 
 DIST="$ROOT/dist"
 STAGE="$DIST/stage"
-CORE="$DIST/Foundation-Terminal-Kindle-$VERSION.zip"
-ART="$DIST/Foundation-Terminal-Artwork-$VERSION.zip"
+CORE="$DIST/SCP-Archive-Kindle-$VERSION.zip"
+ART="$DIST/SCP-Archive-Artwork-$VERSION.zip"
 
 rm -rf "$STAGE"
-mkdir -p "$STAGE/extensions/foundation_terminal"
+mkdir -p "$STAGE/extensions/scp_archive"
 
 echo "version $VERSION"
-if [ ! -x "$PKG/bin/foundation-terminal" ] || [ ! -x "$PKG/bin/index-epub" ]; then
+if [ ! -x "$PKG/bin/scp-archive" ] || [ ! -x "$PKG/bin/index-epub" ]; then
     echo "binaries are missing. Running tools/build.sh first." >&2
     "$ROOT/tools/build.sh"
 fi
 
-cp -R "$PKG/." "$STAGE/extensions/foundation_terminal/"
+cp -R "$PKG/." "$STAGE/extensions/scp_archive/"
 mkdir -p "$STAGE/documents"
-[ -f "$DOC/Foundation Terminal.sh" ] && cp "$DOC/Foundation Terminal.sh" "$STAGE/documents/"
+[ -f "$DOC/SCP Archive.sh" ] && cp "$DOC/SCP Archive.sh" "$STAGE/documents/"
 
 # The photographs stay out of the core zip: the archive text is already
 # inside the binary, so the core works on its own and the artwork becomes a
 # separate, optional 257 MB download rather than a toll on everyone.
-rm -f "$STAGE/extensions/foundation_terminal/bin"/images-*.zip
+rm -f "$STAGE/extensions/scp_archive/bin"/images-*.zip
 
 rm -f "$CORE" "$ART"
 (cd "$STAGE" && zip -qr -X "$CORE" extensions documents) 2>/dev/null || {
@@ -61,4 +61,4 @@ fi
 du -h "$CORE" 2>/dev/null || ls -l "$CORE"
 [ -f "$ART" ] && du -h "$ART"
 rm -rf "$STAGE"
-echo "core has no artwork; unzip the Artwork zip into extensions/foundation_terminal/bin/ for photographs"
+echo "core has no artwork; unzip the Artwork zip into extensions/scp_archive/bin/ for photographs"

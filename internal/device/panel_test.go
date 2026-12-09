@@ -7,7 +7,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"foundation-terminal/internal/render"
+	"scp-archive/internal/render"
 )
 
 // The ioctl request carries the struct's size. If the struct and the request

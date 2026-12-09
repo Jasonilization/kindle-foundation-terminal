@@ -17,7 +17,7 @@ func Apply() {
 		debug.SetGCPercent(25)
 	}
 	mb := 144
-	if v := os.Getenv("FOUNDATION_MEMORY_LIMIT_MB"); v != "" {
+	if v := os.Getenv("SCP_ARCHIVE_MEMORY_LIMIT_MB"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			mb = n
 		}

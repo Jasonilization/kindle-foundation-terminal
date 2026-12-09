@@ -1004,7 +1004,7 @@ def main() -> None:
                 "author": "",
                 "tags": ["fictional-interface"],
                 "url": "",
-                "source": "Foundation Terminal interface",
+                "source": "SCP Archive interface",
                 "confidence": "fictional-interface",
                 "canon": "Not canon.",
                 "rating": 0,
@@ -1350,7 +1350,7 @@ def main() -> None:
 
     catalog = {
         "meta": {
-            "name": "Foundation Terminal local archive",
+            "name": "SCP Archive local archive",
             "retrieved": RETRIEVED,
             "license": LICENSE,
             "attribution": "SCP Wiki contributors, https://scp-wiki.wikidot.com/licensing-guide — text and metadata under CC BY-SA 3.0. Compiled via the SCP Data archive at https://scp-data.tedivm.com/ (https://github.com/scp-data/scp-api). This terminal is not affiliated with the SCP Wiki.",
@@ -1519,7 +1519,7 @@ def departments() -> list[dict]:
                 "author": "",
                 "tags": [],
                 "url": url,
-                "source": url or "Foundation Terminal orientation",
+                "source": url or "SCP Archive orientation",
                 "confidence": conf,
                 "canon": "Canon-dependent" if did == "antimemetics" else "",
                 "rating": 0,
@@ -1571,7 +1571,7 @@ def personnel() -> list[dict]:
                 "author": "",
                 "tags": ["fictional-interface"],
                 "url": "",
-                "source": "Foundation Terminal interface sample",
+                "source": "SCP Archive interface sample",
                 "confidence": "fictional-interface",
                 "canon": "Not canon.",
                 "_dept": dept,

@@ -22,7 +22,7 @@ fi
 exit 0
 `
 	app := `#!/bin/sh
-printf '%s\n' "$*" > "$FOUNDATION_ROOT/ran.txt"
+printf '%s\n' "$*" > "$SCP_ARCHIVE_ROOT/ran.txt"
 exit 0
 `
 	if err := os.WriteFile(filepath.Join(binDir, "fbink"), []byte(fb), 0o755); err != nil {
@@ -31,7 +31,7 @@ exit 0
 	if err := os.WriteFile(filepath.Join(binDir, "fbink-legacy"), []byte(fb), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(binDir, "foundation-terminal"), []byte(app), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(binDir, "scp-archive"), []byte(app), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	logPath := filepath.Join(dir, "fbink-calls.txt")
@@ -39,12 +39,12 @@ exit 0
 	if err := os.WriteFile(mounts, []byte("/dev/sda1 /mnt/us vfat rw,exec 0 0\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	script := filepath.Join("..", "..", "kindle", "extensions", "foundation_terminal", "bin", "launch.sh")
+	script := filepath.Join("..", "..", "kindle", "extensions", "scp_archive", "bin", "launch.sh")
 	cmd := exec.Command(script)
 	cmd.Env = append(os.Environ(),
-		"FOUNDATION_ROOT="+dir,
-		"FOUNDATION_TEST=1",
-		"FOUNDATION_MOUNTS="+mounts,
+		"SCP_ARCHIVE_ROOT="+dir,
+		"SCP_ARCHIVE_TEST=1",
+		"SCP_ARCHIVE_MOUNTS="+mounts,
 		"FBINK_LOG="+logPath,
 	)
 	out, err := cmd.CombinedOutput()

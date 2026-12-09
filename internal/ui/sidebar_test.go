@@ -4,8 +4,8 @@ import (
 	"image"
 	"testing"
 
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/model"
+	"scp-archive/internal/state"
 )
 
 func TestCaseFileSidebarListsReferences(t *testing.T) {

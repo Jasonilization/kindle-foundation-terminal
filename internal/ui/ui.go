@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"foundation-terminal/internal/device"
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/render"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/device"
+	"scp-archive/internal/model"
+	"scp-archive/internal/render"
+	"scp-archive/internal/state"
 )
 
 const (

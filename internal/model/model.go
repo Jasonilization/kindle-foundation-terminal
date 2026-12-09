@@ -13,8 +13,8 @@ import (
 	"sync"
 	"unicode"
 
-	"foundation-terminal/internal/bundle"
-	"foundation-terminal/internal/epub"
+	"scp-archive/internal/bundle"
+	"scp-archive/internal/epub"
 )
 
 type Field struct {

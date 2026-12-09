@@ -15,14 +15,14 @@ import (
 	"sync"
 	"time"
 
-	"foundation-terminal/internal/bundle"
-	"foundation-terminal/internal/device"
-	"foundation-terminal/internal/epub"
-	"foundation-terminal/internal/memlimit"
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/render"
-	"foundation-terminal/internal/state"
-	"foundation-terminal/internal/ui"
+	"scp-archive/internal/bundle"
+	"scp-archive/internal/device"
+	"scp-archive/internal/epub"
+	"scp-archive/internal/memlimit"
+	"scp-archive/internal/model"
+	"scp-archive/internal/render"
+	"scp-archive/internal/state"
+	"scp-archive/internal/ui"
 )
 
 func main() {
@@ -276,7 +276,7 @@ func runDevice(app *ui.App, stateDir string, epubUpdates chan string, pendingEPU
 			im := app.Render()
 			// Plain gray, not a compressed PNG. Encoding the PNG on this
 			// processor is what made each key feel like it never landed.
-			path := "/tmp/foundation-terminal-frame.pgm"
+			path := "/tmp/scp-archive-frame.pgm"
 			if err := writePGM(path, im); err != nil {
 				log.Fatal(err)
 			}
@@ -484,7 +484,7 @@ const page = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Foundation Archival Terminal</title>
+<title>SCP Archive</title>
 <style>
   html, body { margin: 0; height: 100%; background: #f3f1ec; color: #111; }
   body { display: flex; align-items: center; justify-content: center; }
@@ -514,7 +514,7 @@ const page = `<!DOCTYPE html>
 </head>
 <body>
 <div id="stage">
-<img id="p" class="page" alt="Foundation Archival Terminal, Paperwhite frame">
+<img id="p" class="page" alt="SCP Archive, Paperwhite frame">
 <img id="mark" src="/emblem.png" alt="">
 <img id="side" src="/emblem.png" alt="">
 </div>

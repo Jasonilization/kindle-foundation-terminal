@@ -20,8 +20,8 @@ import (
 	"time"
 	"unsafe"
 
-	"foundation-terminal/internal/bundle"
-	"foundation-terminal/internal/render"
+	"scp-archive/internal/bundle"
+	"scp-archive/internal/render"
 )
 
 const (
@@ -170,8 +170,8 @@ func fbinkBins() []string {
 		"/var/tmp/fbink-legacy",
 		"/mnt/us/koreader/fbink",
 		"/mnt/us/libkh/bin/fbink",
-		"/mnt/us/extensions/foundation_terminal/bin/fbink",
-		"/mnt/us/extensions/foundation_terminal/bin/fbink-legacy",
+		"/mnt/us/extensions/scp_archive/bin/fbink",
+		"/mnt/us/extensions/scp_archive/bin/fbink-legacy",
 		"/usr/bin/fbink",
 		"fbink",
 	})
@@ -279,8 +279,8 @@ func uniqueNonEmpty(in []string) []string {
 
 func notePresent(msg string) {
 	line := time.Now().UTC().Format(time.RFC3339) + " " + msg + "\n"
-	roots := []string{"/mnt/us/extensions/foundation_terminal"}
-	if r := os.Getenv("FOUNDATION_ROOT"); r != "" {
+	roots := []string{"/mnt/us/extensions/scp_archive"}
+	if r := os.Getenv("SCP_ARCHIVE_ROOT"); r != "" {
 		roots = append([]string{r}, roots...)
 	}
 	for _, root := range roots {
@@ -316,7 +316,7 @@ func Notice(lines ...string) {
 			return
 		}
 	}
-	for _, candidate := range []string{"/var/tmp/fbink", "/var/tmp/fbink-legacy", "/mnt/us/extensions/foundation_terminal/bin/fbink", "/mnt/us/extensions/foundation_terminal/bin/fbink-legacy"} {
+	for _, candidate := range []string{"/var/tmp/fbink", "/var/tmp/fbink-legacy", "/mnt/us/extensions/scp_archive/bin/fbink", "/mnt/us/extensions/scp_archive/bin/fbink-legacy"} {
 		if _, err := os.Stat(candidate); err != nil {
 			continue
 		}
@@ -389,7 +389,7 @@ func SideMark() {
 
 var (
 	markPath  = "/tmp/foundation-emblem.pgm"
-	framePath = "/tmp/foundation-terminal-frame.pgm"
+	framePath = "/tmp/scp-archive-frame.pgm"
 	sidePath  = "/tmp/foundation-side.pgm"
 )
 

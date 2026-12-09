@@ -1,5 +1,5 @@
 #!/bin/sh
-# Name: Foundation Terminal
+# Name: SCP Archive
 # Author: Local archival terminal
 # UseHooks
 #
@@ -7,5 +7,5 @@
 # It does not replace the system reader.
 
 on_run() {
-    sh /mnt/us/extensions/foundation_terminal/bin/launch.sh
+    sh /mnt/us/extensions/scp_archive/bin/launch.sh
 }

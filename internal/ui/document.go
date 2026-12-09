@@ -17,10 +17,10 @@ import (
 	"strings"
 	"sync"
 
-	"foundation-terminal/internal/bundle"
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/render"
 	xdraw "golang.org/x/image/draw"
+	"scp-archive/internal/bundle"
+	"scp-archive/internal/model"
+	"scp-archive/internal/render"
 )
 
 // Case file. The layout follows the printed Foundation file:
@@ -543,14 +543,14 @@ var (
 
 func imageDirs() []string {
 	dirs := []string{
-		"/mnt/us/extensions/foundation_terminal/bin",
-		"/mnt/us/extensions/foundation_terminal",
+		"/mnt/us/extensions/scp_archive/bin",
+		"/mnt/us/extensions/scp_archive",
 	}
 	if exe, err := os.Executable(); err == nil {
 		dirs = append(dirs, filepath.Dir(exe), filepath.Join(filepath.Dir(exe), "bin"))
 	}
 	dirs = append(dirs,
-		"kindle/extensions/foundation_terminal/bin",
+		"kindle/extensions/scp_archive/bin",
 		"internal/bundle",
 		".",
 	)

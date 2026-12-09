@@ -5,7 +5,7 @@ import (
 	"image/png"
 	"testing"
 
-	"foundation-terminal/internal/bundle"
+	"scp-archive/internal/bundle"
 )
 
 func TestOfficialEbookCoversAreFullResolutionPanelPlates(t *testing.T) {

@@ -1,4 +1,4 @@
-module foundation-terminal
+module scp-archive
 
 go 1.22
 

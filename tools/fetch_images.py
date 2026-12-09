@@ -25,7 +25,7 @@ WIKI = Path("/tmp/scp-src/content")
 EPUB = Path("/tmp/scp-epub/complete.epub")
 STAGING = Path("/tmp/scp-img")
 OUT_DIR = ROOT / "internal" / "bundle"
-KINDLE = ROOT / "kindle" / "extensions" / "foundation_terminal" / "bin"
+KINDLE = ROOT / "kindle" / "extensions" / "scp_archive" / "bin"
 DES = re.compile(r"^(SCP-\d+(?:-[A-Za-z0-9]+)?)$", re.I)
 IMG = re.compile(r'<img[^>]+src="([^"]+)"', re.I)
 SKIP = (

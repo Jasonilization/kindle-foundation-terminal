@@ -158,7 +158,7 @@ func safeFilename(s string) string {
 }
 
 // Locate finds the first compilation the terminal is allowed to read.
-// FOUNDATION_EPUB comes first, followed by documents (largest first), then the
+// SCP_ARCHIVE_EPUB comes first, followed by documents (largest first), then the
 // legacy epub.path setting. Nothing is downloaded.
 func Locate(stateDir string) string {
 	paths := LocateAll(stateDir)
@@ -169,7 +169,7 @@ func Locate(stateDir string) string {
 }
 
 // LocateAll finds every readable compilation without downloading anything.
-// FOUNDATION_EPUB may contain an os.PathListSeparator-separated list.
+// SCP_ARCHIVE_EPUB may contain an os.PathListSeparator-separated list.
 func LocateAll(stateDir string) []string {
 	return locateAll(stateDir, "/mnt/us/documents")
 }
@@ -192,7 +192,7 @@ func locateAll(stateDir, documentsRoot string) []string {
 		seen[key] = true
 		out = append(out, p)
 	}
-	for _, p := range filepath.SplitList(os.Getenv("FOUNDATION_EPUB")) {
+	for _, p := range filepath.SplitList(os.Getenv("SCP_ARCHIVE_EPUB")) {
 		add(p)
 	}
 	for _, p := range documentEPUBs(documentsRoot) {

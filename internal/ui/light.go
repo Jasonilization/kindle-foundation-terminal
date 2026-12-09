@@ -15,8 +15,8 @@ import (
 	"fmt"
 	"strconv"
 
-	"foundation-terminal/internal/device"
-	"foundation-terminal/internal/render"
+	"scp-archive/internal/device"
+	"scp-archive/internal/render"
 )
 
 const (

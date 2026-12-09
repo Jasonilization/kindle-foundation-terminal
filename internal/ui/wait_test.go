@@ -3,9 +3,9 @@ package ui
 import (
 	"testing"
 
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/render"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/model"
+	"scp-archive/internal/render"
+	"scp-archive/internal/state"
 )
 
 func TestOrdinaryActionsSkipTheWait(t *testing.T) {

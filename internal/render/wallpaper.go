@@ -8,8 +8,8 @@ import (
 	"image/png"
 	"sync"
 
-	"foundation-terminal/internal/bundle"
 	xdraw "golang.org/x/image/draw"
+	"scp-archive/internal/bundle"
 )
 
 var (

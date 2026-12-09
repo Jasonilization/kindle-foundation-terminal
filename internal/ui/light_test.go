@@ -4,9 +4,9 @@ import (
 	"image"
 	"testing"
 
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/render"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/model"
+	"scp-archive/internal/render"
+	"scp-archive/internal/state"
 )
 
 // A tap in the left margin must move the light one whole step and never open

@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	"foundation-terminal/internal/state"
-	"foundation-terminal/internal/ui"
+	"scp-archive/internal/state"
+	"scp-archive/internal/ui"
 )
 
 func TestEPUBWorkStaysOutOfAuthenticationAndCouncilNavigation(t *testing.T) {

@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"foundation-terminal/internal/bundle"
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/bundle"
+	"scp-archive/internal/model"
+	"scp-archive/internal/state"
 )
 
 func TestBootHomeAndExitArePaper(t *testing.T) {

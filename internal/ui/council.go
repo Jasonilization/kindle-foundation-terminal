@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"foundation-terminal/internal/render"
+	"scp-archive/internal/render"
 )
 
 var councilSource = image.Rect(0, 0, 1024, 569)

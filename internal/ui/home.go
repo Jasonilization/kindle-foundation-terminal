@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"image"
 
-	"foundation-terminal/internal/render"
+	"scp-archive/internal/render"
 )
 
 type appLink struct {

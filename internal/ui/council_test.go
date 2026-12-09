@@ -5,8 +5,8 @@ import (
 	"image"
 	"testing"
 
-	"foundation-terminal/internal/render"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/render"
+	"scp-archive/internal/state"
 )
 
 func TestCouncilShowsWholePlateAndIndividualMemberTargets(t *testing.T) {

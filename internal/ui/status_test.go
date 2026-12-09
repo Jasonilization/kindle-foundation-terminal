@@ -3,8 +3,8 @@ package ui
 import (
 	"testing"
 
-	"foundation-terminal/internal/device"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/device"
+	"scp-archive/internal/state"
 )
 
 func TestBatteryStatusNeverInventsAReading(t *testing.T) {

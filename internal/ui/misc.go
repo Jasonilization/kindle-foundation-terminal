@@ -7,9 +7,9 @@ import (
 	"image/draw"
 	"strings"
 
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/render"
 	xdraw "golang.org/x/image/draw"
+	"scp-archive/internal/model"
+	"scp-archive/internal/render"
 )
 
 func (u *UI) boot() {
@@ -19,7 +19,7 @@ func (u *UI) boot() {
 		fg := t.PlateFg
 		u.C.Tracked("sansSemi", 22, "SESSION SUSPENDED", 120, 500, 2, fg)
 		u.C.Label("sansBold", 48, "RETURNED TO KINDLE", 120, 560, fg)
-		u.C.Paragraph("sans", 26, 36, "The Foundation terminal has released the display. The Kindle library and the system reader were not modified.", 120, 660, render.W-240, fg, 4)
+		u.C.Paragraph("sans", 26, 36, "The archive has released the display. The Kindle library and the system reader were not modified.", 120, 660, render.W-240, fg, 4)
 		u.C.Rect(120, 820, 460, 80, fg)
 		u.C.Label("sansSemi", 26, "RESUME", 150, 844, t.Plate)
 		u.C.Hit(120, 820, 460, 80, "boot:next")

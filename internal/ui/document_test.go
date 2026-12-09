@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"foundation-terminal/internal/epub"
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/render"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/epub"
+	"scp-archive/internal/model"
+	"scp-archive/internal/render"
+	"scp-archive/internal/state"
 )
 
 // The case file's provenance line may only name the text that is actually on

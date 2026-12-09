@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"foundation-terminal/internal/model"
+	"scp-archive/internal/model"
 )
 
 func (u *UI) entity() {

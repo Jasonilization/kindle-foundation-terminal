@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"foundation-terminal/internal/render"
+	"scp-archive/internal/render"
 )
 
 // Photographs are full-panel. The case file stays covered until this

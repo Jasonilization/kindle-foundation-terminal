@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"foundation-terminal/internal/bundle"
 	xdraw "golang.org/x/image/draw"
+	"scp-archive/internal/bundle"
 )
 
 type markMeta struct {

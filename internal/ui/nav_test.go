@@ -3,8 +3,8 @@ package ui
 import (
 	"testing"
 
-	"foundation-terminal/internal/model"
-	"foundation-terminal/internal/state"
+	"scp-archive/internal/model"
+	"scp-archive/internal/state"
 )
 
 func TestBackRestoresReferencePosition(t *testing.T) {

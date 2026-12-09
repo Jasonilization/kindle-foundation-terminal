@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"foundation-terminal/internal/epub"
+	"scp-archive/internal/epub"
 )
 
 func TestEveryProposalIsInTheSCPList(t *testing.T) {
@@ -180,7 +180,7 @@ func TestEPUBChapterMakesCatalogStubVisible(t *testing.T) {
 }
 
 func TestEPUBPrefersBookTextAndCompletesProposals(t *testing.T) {
-	path := os.Getenv("FOUNDATION_TEST_EPUB")
+	path := os.Getenv("SCP_ARCHIVE_TEST_EPUB")
 	if path == "" {
 		path = "/tmp/scp-epub/complete.epub"
 	}
@@ -278,8 +278,8 @@ func TestEPUBPrefersBookTextAndCompletesProposals(t *testing.T) {
 // test for the supplied Complete Collection plus the local Series I-VI books.
 // It validates the merged reader, rather than merely counting sidecar entries.
 func TestLocalEPUBLibraryHasFullArticlesThroughSeriesSix(t *testing.T) {
-	primary := os.Getenv("FOUNDATION_TEST_EPUB")
-	library := os.Getenv("FOUNDATION_TEST_EPUB_LIBRARY")
+	primary := os.Getenv("SCP_ARCHIVE_TEST_EPUB")
+	library := os.Getenv("SCP_ARCHIVE_TEST_EPUB_LIBRARY")
 	if primary == "" || library == "" {
 		t.Skip("no local Complete Collection and Series I-VI library")
 	}

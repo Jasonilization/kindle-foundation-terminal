@@ -9,12 +9,12 @@ import (
 	"strings"
 	"sync"
 
-	"foundation-terminal/internal/bundle"
 	"github.com/fogleman/gg"
 	xdraw "golang.org/x/image/draw"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
+	"scp-archive/internal/bundle"
 )
 
 const (
