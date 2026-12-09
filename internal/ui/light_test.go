@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"image"
 	"testing"
 
 	"foundation-terminal/internal/model"
@@ -72,17 +73,89 @@ func TestLightRailGivenNoStateReadsDevice(t *testing.T) {
 	}
 }
 
-// The gauge must not be a flat fill: lit steps and unlit steps use different
-// theme inks, because the panel has no color to fall back on.
-func TestRailGaugeHasTwoInks(t *testing.T) {
+// The rail is drawn in the sheet's own inks: bone for the fill and the thumb,
+// a line grey for the track, dim for the ticks and the name. A plate theme's
+// ink is nearly white on the cream case file, which is how the rail used to
+// disappear on the archival and medical themes.
+func TestRailInksAreLegibleOnEveryTheme(t *testing.T) {
 	for _, th := range render.Themes() {
-		lit, _, _, _ := th.Ink.RGBA()
-		unlit, _, _, _ := th.Ink2.RGBA()
-		if lit == 0 || unlit == 0 {
-			t.Fatalf("%s: a rail ink is empty (%d/%d)", th.ID, lit, unlit)
-		}
-		if lit == unlit {
-			t.Fatalf("%s: lit and unlit steps would look identical", th.ID)
+		lit, _, _, _ := th.Bone.RGBA()
+		track, _, _, _ := th.Line2.RGBA()
+		dim, _, _, _ := th.Dim.RGBA()
+		if lit == track || lit == dim || track == dim {
+			t.Fatalf("%s: two rail inks are the same (%d/%d/%d)", th.ID, lit, dim, track)
 		}
 	}
+}
+
+// The rail reads as a slider: the lit part runs from the bottom of the rail up
+// to the thumb, and the track above the thumb stays light.
+func TestRailDrawsAFillAndATrack(t *testing.T) {
+	c := render.New(render.Terminal())
+	u := &UI{C: c}
+	u.rail(2, railLeft, "LGT", 8)
+	im := c.Image()
+	left := int(2 + railLeft/2)
+	// Step 0 is the bottom of the rail, step 24 the top, so step 8's thumb sits
+	// just above the middle and the fill runs from it down.
+	if railDark(im, left, 248) {
+		t.Fatal("the left rail is filled above step 8, where its track belongs")
+	}
+	if !railDark(im, left, 1400) {
+		t.Fatal("the left rail has no fill below step 8")
+	}
+	if !railLight(im, left, 248) {
+		t.Fatal("the left rail has no track above the current step")
+	}
+
+	c2 := render.New(render.Terminal())
+	u2 := &UI{C: c2}
+	u2.rail(render.W-railRight, railRight, "WRM", 20)
+	im2 := c2.Image()
+	right := int(render.W - railRight + railRight/2)
+	// Warmth 20 sits near the top: the fill is short, the track is long.
+	if !railDark(im2, right, 1400) {
+		t.Fatal("the right rail has no fill below step 20")
+	}
+	if railDark(im2, right, 250) {
+		t.Fatal("the right rail is filled above step 20, where its track belongs")
+	}
+	if !railLight(im2, right, 250) {
+		t.Fatal("the right rail has no track above the current step")
+	}
+}
+
+// railDark reads the rail's own track column — three pixels wide, five tall —
+// and never the transparent margin outside the panel: every pixel in the
+// column must be dark ink for the rail to be lit there.
+func railDark(im image.Image, x, y int) bool {
+	b := im.Bounds()
+	for dy := -2; dy <= 2; dy++ {
+		for dx := -1; dx <= 1; dx++ {
+			if x+dx < b.Min.X || y+dy < b.Min.Y || x+dx >= b.Max.X || y+dy >= b.Max.Y {
+				continue
+			}
+			r, _, _, _ := im.At(x+dx, y+dy).RGBA()
+			if r>>8 > 60 {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func railLight(im image.Image, x, y int) bool {
+	b := im.Bounds()
+	for dy := -2; dy <= 2; dy++ {
+		for dx := -1; dx <= 1; dx++ {
+			if x+dx < b.Min.X || y+dy < b.Min.Y || x+dx >= b.Max.X || y+dy >= b.Max.Y {
+				continue
+			}
+			r, _, _, _ := im.At(x+dx, y+dy).RGBA()
+			if r>>8 > 120 {
+				return true
+			}
+		}
+	}
+	return false
 }

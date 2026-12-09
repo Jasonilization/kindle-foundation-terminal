@@ -36,7 +36,7 @@ The interface is drawn once, at the Paperwhite 11's 1236×1648, and fitted to wh
 - **O5 council** — the complete uncropped council plate, thirteen picturable seats that open to a dossier.
 - **Cross-references** — outbound and inbound counts with the confidence kind (DOC on a source page, EXT in a link, INF inferred) on every record.
 - **Article photographs** — drawn inside the case file rather than jumping to a gallery, cached at 720px.
-- **Frontlight rails** — drag the left and right margins of a case file for intensity and amber warmth, straight to powerd. No button, no menu.
+- **Frontlight sliders** — the left and right margins of a case file are two sliders, intensity and amber warmth, in powerd's own steps. No button, no menu.
 - **Real device status** — the Kindle's own battery capacity and local clock.
 - **Any touch Kindle** — 600×800 through 1860×2480, fitted from the panel the device reports.
 - **Bounded memory** — a 144 MB soft ceiling, framebuffer reuse, and indexing that never interrupts a read.
@@ -107,8 +107,8 @@ Adding books is a copy: drop any SCP `.epub` into `documents/`, then run **KUAL 
 | Tap the panel | Advance the boot sequence |
 | **SCP #** → number → ENTER | Jump straight to that record |
 | `96` | Resolves to SCP-096 — no leading zeros needed |
-| Drag the left margin of any case file | Frontlight intensity, 0–24 |
-| Drag the right margin | Amber warmth, 0–24 |
+| Tap the left margin of any case file | Frontlight intensity, one step of 0–24 |
+| Tap the right margin | Amber warmth, one step of 0–24 |
 | Power button | Sleep and wake; each sleep cycles the artwork |
 
 The database, archives, site directory, personnel, classification, incidents and research views all browse the same graph. A panel the probe reads wrong can be forced: `FOUNDATION_PANEL=758x1024` in the launch script fits that panel instead.

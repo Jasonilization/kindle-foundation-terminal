@@ -44,35 +44,57 @@ func (u *UI) lightBands() {
 }
 
 // lightGauges draws both rails. It runs last, after the sheet has painted its
-// own background, so the tick tracks are never covered.
+// own background, so the sliders are never covered. Each rail is one control:
+// its name, the step the device is on, a track, a fill up to that step, and a
+// thumb sitting on it.
 func (u *UI) lightGauges() {
-	t := u.C.Theme
 	intensity, warmth := u.A.LightLevels()
+	u.rail(2, railLeft, "LGT", intensity)
+	u.rail(render.W-railRight, railRight, "WRM", warmth)
+}
 
-	u.C.Label("sansSemi", 15, "LGT", 2, u.y0()+8, t.Ink2)
-	u.C.LabelRight("sansSemi", 15, "WRM", render.W-2, u.y0()+8, t.Ink2)
-	u.C.Label("sansBold", 17, strconv.Itoa(intensity), 2, u.y0()+30, t.Ink)
-	u.C.LabelRight("sansBold", 17, strconv.Itoa(warmth), render.W-2, u.y0()+30, t.Ink)
+// rail is one frontlight slider. The inks are the sheet's own bone and dim,
+// which stay legible on every theme's paper; a rail drawn in a plate theme's
+// ink disappears on the cream case file.
+func (u *UI) rail(x, w float64, name string, level int) {
+	t := u.C.Theme
+	u.C.Tracked("sansSemi", 12, name, x, u.y0()+6, 1.1, t.Dim)
+	u.C.Label("sansBold", 22, strconv.Itoa(level), x, u.y0()+24, t.Bone)
+	u.C.Rect(x, u.y0()+56, 20, 2, t.Bone)
 
 	top, bottom := u.y0()+railSkip, u.y1()
-	h := (bottom - top) / float64(device.LightSteps+1)
-	if h <= 0 {
+	span := (bottom - top) / float64(device.LightSteps+1)
+	if span <= 0 {
 		return
 	}
-	for i := 0; i <= device.LightSteps; i++ {
-		level := device.LightSteps - i
-		y := top + float64(i)*h
-		col := t.Ink2
-		if level <= intensity {
-			col = t.Ink
-		}
-		u.C.Rect(8, y, 6, h*0.62, col)
-		col = t.Ink2
-		if level <= warmth {
-			col = t.Ink
-		}
-		u.C.Rect(render.W-14, y, 6, h*0.62, col)
+	cx := x + w/2
+	// Step 0 sits at the bottom of the rail and the brightest step at the top,
+	// matching the hit bands lightBands registers.
+	levelY := top + (float64(device.LightSteps-level)+0.5)*span
+	if levelY > bottom {
+		levelY = bottom
 	}
+	if levelY < top {
+		levelY = top
+	}
+	// Track, then the fill from the bottom of the rail up to the thumb: the
+	// lit part of the slider is the part the finger is standing on.
+	const track = 6.0
+	u.C.Rect(cx-track/2, top, track, bottom-top, t.Line2)
+	u.C.Rect(cx-track/2, levelY, track, bottom-levelY, t.Bone)
+	// One tick per step, so the rail is countable without reading the number.
+	for i := 0; i <= device.LightSteps; i++ {
+		ty := top + (float64(i)+0.5)*span
+		if ty > bottom-2 {
+			break
+		}
+		u.C.Rect(cx-6, ty-1, 12, 2, t.Dim)
+	}
+	// Thumb, with a grip line so it does not merge into the fill. The grip is
+	// cut in the page's own paper colour, so it reads on every theme.
+	const tw, th = 24.0, 20.0
+	u.C.Rect(cx-tw/2, levelY-th/2, tw, th, t.Bone)
+	u.C.Rect(cx-6, levelY-1, 12, 2, t.Bg)
 }
 
 // LightLevels is the frontlight as the interface understands it: the steps the

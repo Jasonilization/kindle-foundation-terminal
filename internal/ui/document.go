@@ -66,11 +66,11 @@ func (u *UI) caseFile(e *model.Entity) {
 	y += 48
 	title := displayTitle(e)
 	y = u.C.Paragraph("sans", 18, 22, title, left, y, colW, ink, 3)
-	source := "LOCAL RECORD  ·  NOT IN THIS EPUB"
-	if u.A.DB.HasEPUB(e.ID) {
-		source = "EPUB SOURCE  ·  ARTICLE + LOGS"
-	}
-	u.C.Label("sansSemi", 14, source, left, y+4, ink)
+	// The sheet's own text decides what the file may claim about its source.
+	// A chapter the book actually supplied is EPUB source; anything else is a
+	// local record, including a mapped chapter whose book is gone.
+	body, fromEPUB := u.articleBody(e)
+	u.C.Label("sansSemi", 14, sourceLabel(u.A.DB, e.ID, fromEPUB), left, y+4, ink)
 	y += 30
 	if e.Type == "proposal" {
 		if author := proposalAuthorLabel(e); author != "" {
@@ -88,7 +88,7 @@ func (u *UI) caseFile(e *model.Entity) {
 	u.referenceLinks(e, left, y, colW, ink)
 
 	u.C.Rect(448, 16, 2, render.H-16-bottomH-8, ink)
-	u.fileBody(e, 472, 28, ink)
+	u.fileBody(e, 472, 28, ink, body)
 
 	u.bottom([]Btn{
 		{"nav:back", "BACK"},
@@ -96,6 +96,44 @@ func (u *UI) caseFile(e *model.Entity) {
 		{"page:next", "NEXT"},
 		{"tab:1", "LINKS"},
 	})
+}
+
+// articleBody is the text this case file will actually show, and where it
+// came from. A book's chapter wins whenever the chapter can be read back;
+// the bundled extract is the fallback and never borrows the book's credit.
+func (u *UI) articleBody(e *model.Entity) (body string, fromEPUB bool) {
+	if u.A != nil && u.A.DB != nil {
+		if raw := u.A.DB.EPUBText(e.ID); raw != "" {
+			return raw, true
+		}
+	}
+	if e.Type != "proposal" {
+		return articleText(e.Designation), false
+	}
+	return "", false
+}
+
+// sourceLabel names the provenance of the text on screen, and nothing else.
+func sourceLabel(db *model.Archive, id string, fromEPUB bool) string {
+	if fromEPUB {
+		return "EPUB SOURCE  ·  ARTICLE + LOGS"
+	}
+	if db != nil && db.HasEPUB(id) {
+		// Indexed from a book that is no longer where the index says it is.
+		return "LOCAL RECORD  ·  BOOK NOT ON DEVICE"
+	}
+	return "LOCAL RECORD  ·  NOT IN THIS EPUB"
+}
+
+// endMark closes the sheet after its last line. The insignia is the published
+// mark for a record that is no longer what it was, used here as the terminal's
+// own end-of-file mark: the reader has reached the bottom of the file.
+func (u *UI) endMark(x, y, w float64, ink color.NRGBA) {
+	const s = 88.0
+	if u.C.Mark("class:decommissioned", x+(w-s)/2, y, s) {
+		return
+	}
+	u.C.Rect(x+(w-96)/2, y+40, 96, 4, ink)
 }
 
 func (u *UI) sideBtn(x, y, w float64, id, label string) float64 {
@@ -285,6 +323,7 @@ func proposalAuthorLabel(e *model.Entity) string {
 type fileLine struct {
 	header bool
 	photo  bool
+	end    bool
 	text   string
 	h      float64
 }
@@ -329,10 +368,10 @@ func articleCached(id string) bool {
 	return false
 }
 
-func (u *UI) fileBody(e *model.Entity, x, y0 float64, ink color.NRGBA) {
+func (u *UI) fileBody(e *model.Entity, x, y0 float64, ink color.NRGBA, body string) {
 	width := render.W - x - 28
 	avail := u.y1() - y0 - 8
-	pages := u.articlePages(e, width, avail)
+	pages := u.articlePages(e, width, avail, body)
 	if len(pages) == 0 {
 		return
 	}
@@ -345,12 +384,15 @@ func (u *UI) fileBody(e *model.Entity, x, y0 float64, ink color.NRGBA) {
 	u.C.Label("sansBold", 22, fmt.Sprintf("PAGE  %d / %d", u.A.View.Page+1, len(pages)), 24, 1488, ink)
 	y := y0
 	for _, ln := range pages[u.A.View.Page] {
-		if ln.photo {
+		switch {
+		case ln.photo:
 			u.photoBlock(e, x, y, width, ln.h-16, ink)
-		} else if ln.header {
+		case ln.end:
+			u.endMark(x, y, width, ink)
+		case ln.header:
 			u.C.Triangle(x, y+8, 16, ink)
 			u.C.Label("display", 26, ln.text, x+24, y+4, ink)
-		} else if ln.text != "" {
+		case ln.text != "":
 			face := "serif"
 			if strings.HasPrefix(ln.text, "SCP Wiki contributors") {
 				face = "sans"
@@ -361,7 +403,7 @@ func (u *UI) fileBody(e *model.Entity, x, y0 float64, ink color.NRGBA) {
 	}
 }
 
-func (u *UI) articlePages(e *model.Entity, width, avail float64) [][]fileLine {
+func (u *UI) articlePages(e *model.Entity, width, avail float64, body string) [][]fileLine {
 	key := pageKey{e.ID, int(width * 10), int(avail * 10)}
 	pageMu.Lock()
 	if p, ok := pageCache[key]; ok {
@@ -369,7 +411,7 @@ func (u *UI) articlePages(e *model.Entity, width, avail float64) [][]fileLine {
 		return p
 	}
 	pageMu.Unlock()
-	pages := paginate(u.buildFileLines(e, width), avail)
+	pages := paginate(u.buildFileLines(e, width, body), avail)
 	pageMu.Lock()
 	defer pageMu.Unlock()
 	if p, ok := pageCache[key]; ok {
@@ -404,7 +446,7 @@ func paginate(lines []fileLine, avail float64) [][]fileLine {
 	return pages
 }
 
-func (u *UI) buildFileLines(e *model.Entity, width float64) []fileLine {
+func (u *UI) buildFileLines(e *model.Entity, width float64, body string) []fileLine {
 	var lines []fileLine
 	pushText := func(header bool, text string) {
 		text = strings.TrimSpace(text)
@@ -423,13 +465,7 @@ func (u *UI) buildFileLines(e *model.Entity, width float64) []fileLine {
 	if hasPhoto(e.Designation) {
 		lines = append(lines, fileLine{photo: true, h: 340})
 	}
-	raw := ""
-	if u.A != nil && u.A.DB != nil {
-		raw = u.A.DB.EPUBText(e.ID)
-	}
-	if raw == "" && e.Type != "proposal" {
-		raw = articleText(e.Designation)
-	}
+	raw := body
 	if raw == "" {
 		cText, dText := sectionText(e)
 		pushText(true, "SPECIAL CONTAINMENT PROCEDURES")
@@ -453,6 +489,7 @@ func (u *UI) buildFileLines(e *model.Entity, width float64) []fileLine {
 		}
 	}
 	lines = append(lines, fileLine{text: "SCP Wiki contributors  ·  CC BY-SA 3.0", h: 28})
+	lines = append(lines, fileLine{end: true, h: 128})
 	return lines
 }
 
