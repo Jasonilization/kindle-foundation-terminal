@@ -6,7 +6,7 @@
 </h3>
 
 <p align="center">
-  <a href="https://github.com/Jasonilization/kindle-foundation-terminal/releases/latest"><img src="https://img.shields.io/badge/release-v1.1.0-1a1a1a?style=flat-square" alt="Release v1.1.0"></a>
+  <a href="https://github.com/Jasonilization/kindle-foundation-terminal/releases/latest"><img src="https://img.shields.io/badge/release-v1.1.1-1a1a1a?style=flat-square" alt="Release v1.1.1"></a>
   <a href="#-what-you-need"><img src="https://img.shields.io/badge/kindle-any%20touch%20Kindle-333333?style=flat-square&logo=amazon&logoColor=white" alt="Any jailbroken Kindle with a touchscreen"></a>
   <img src="https://img.shields.io/badge/Go-1.22-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.22">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-000000?style=flat-square" alt="MIT"></a>
